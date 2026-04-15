@@ -6,6 +6,22 @@ for i in f:
     strip2 = strip.strip('""')
     vardadienas.append(strip2)
 
+# [dienu skaits, mēneša offset, nosaukums]
+# mēneša offset = floor(2.6m + 1), kur m ir 3-marts, 4-aprīlis.. 13-janvāris, 14-februāris
+menesu_saraksts = [[31, 36, 'Janvāris'],
+            [29, 39, 'Februāris'],
+            [31, 10, 'Marts'],
+            [30, 13, 'Aprīlis'],
+            [31, 15, 'Maijs'],
+            [30, 18, 'Jūnijs'],
+            [31, 20, 'Jūlijs'],
+            [31, 23, 'Augusts'],
+            [30, 26, 'Septembris'],
+            [31, 28, 'Oktobris'],
+            [30, 31, 'Novembris'],
+            [31, 33, 'Decembris']
+            ]
+
 izvele = int(input('1-izmantot kalendāru, 2-meklēt vārda dienu, 0-iziet: '))
 while izvele != 0:
     if izvele == 1:
@@ -15,28 +31,15 @@ while izvele != 0:
 
         # nosaka gada dienu
         s = 0
-        dienu_sk = [[31, 36, 'Janvāris'],
-                    [29, 39, 'Februāris'],
-                    [31, 10, 'Marts'],
-                    [30, 13, 'Aprīlis'],
-                    [31, 15, 'Maijs'],
-                    [30, 18, 'Jūnijs'],
-                    [31, 20, 'Jūlijs'],
-                    [31, 23, 'Augusts'],
-                    [30, 26, 'Septembris'],
-                    [31, 28, 'Oktobris'],
-                    [30, 31, 'Novembris'],
-                    [31, 33, 'Decembris']
-                    ]
-        dienas = dienu_sk[m-1][0]
-        b = dienu_sk[m-1][1]
-        menesis = dienu_sk[m-1][2]
+        dienas = menesu_saraksts[m-1][0]
+        b = menesu_saraksts[m-1][1]
+        menesis = menesu_saraksts[m-1][2]
 
         M = m
         while M > 1:
             M = M - 1
-            s += dienu_sk[M-1][0]
-        DOY = s + datums
+            s += menesu_saraksts[M-1][0]
+        DOY = s + datums # dienu skaits kops gada sakuma
 
         if gads % 4 != 0 or (gads % 100 == 0 and gads % 400 != 0):
             if m == 2:
@@ -45,12 +48,13 @@ while izvele != 0:
         print('')
         print('        ', menesis, gads)
 
-        # algoritms atrod nedelas dienu datumam izmantojot doomsday algoritmu
+        # atrod nedelas dienu datumam izmantojot Zellera algoritmu
+        # https://en.wikipedia.org/wiki/Zeller%27s_congruence
         if m == 1 or m == 2:
             gads -= 1
         y = gads % 100
         c = (gads - y) / 100
-        w = (b + floor(y / 4) + floor(c / 4) + datums + y - 2 * c) % 7
+        nedelas_diena = (b + floor(y / 4) + floor(c / 4) + datums + y - 2 * c) % 7
         d0 = int((b + floor(y / 4) + floor(c / 4) + 1 + y - 2 * c) % 7 - 1)  # menesa 1.diena
         if d0 == -1:
             d0 = 6
@@ -72,26 +76,22 @@ while izvele != 0:
             print(' ')
 
         nedienas = ['sestdiena', 'svētdiena', 'pirmdiena', 'otrdiena', 'trešdiena', 'ceturtdiena', 'piektdiena']
-        print(nedienas[int(w)])
+        print(nedienas[int(nedelas_diena)])
         print('vārda dienas svin - ', vardadienas[DOY-1])
 
     elif izvele == 2:
         vards = input('ievadiet vārdu, kuru vēlaties meklēt - ')
 
-        def atrast_vardu(x):
-            for _ in range(len(vardadienas)):
-                if x in (vardadienas[_]):
-                    o = _ + 1
-                    return o
+        for diena in range(len(vardadienas)):
+            if vards in (vardadienas[diena]):
+                DOY = diena + 1
+                break
             print('\033[91m' + '404 vārds netika atrasts!')
-            quit()
-
-        DOY = atrast_vardu(vards)
-        dienu_sk = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        
         i = 0
         while DOY >= 0:
-            DOY -= dienu_sk[i]
+            DOY -= menesu_saraksts[i][0]
             i += 1
-        print(vards, ' vārda dienu svin - ', str(DOY + dienu_sk[i-1]).zfill(2), '.', str(i).zfill(2), '.', sep='')
+        print(vards, ' vārda dienu svin - ', str(DOY + menesu_saraksts[i-1]).zfill(2), '.', str(i).zfill(2), '.', sep='')
 
     izvele = int(input('1-izmantot kalendāru, 2-meklēt vārda dienu, 0-iziet: '))
